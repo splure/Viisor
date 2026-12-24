@@ -1,0 +1,60 @@
+# Builds Viisor for Windows. A pushed tag such as v1.0.1 also makes a draft release with the zip.
+# "Run workflow" on the Actions page only builds, and keeps the zip with the run.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./product.json').viisorVersion")
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but viisorVersion in product.json is $version"
+            exit 1
+          fi
+          echo "zip=Viisor-$version-win32-x64.zip" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Install pnpm
+        run: npm install --global "$(node -p "require('./package.json').packageManager")"
+
+      - name: Build
+        run: bash viisor/build.sh
+
+      - name: Pack
+        run: |
+          dist/bin/viisor --version
+          mv dist Viisor
+          7z a -tzip -bso0 "${{ steps.version.outputs.zip }}" Viisor
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref_type != 'tag'
+        with:
+          path: ${{ steps.version.outputs.zip }}
+          compression-level: 0
+
+      - name: Make a draft release
+        if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" "${{ steps.version.outputs.zip }}" --draft --verify-tag --title "Viisor ${GITHUB_REF_NAME#v}" --generate-notes

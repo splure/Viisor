@@ -121,7 +121,10 @@ export interface IDictationRuntimeProductConfig {
 }
 
 export interface IProductConfiguration {
+	/** The VS Code version, which extensions are checked against. */
 	readonly version: string;
+	/** Viisor's own version, only for showing. */
+	readonly viisorVersion?: string;
 	readonly date?: string;
 	readonly quality?: string;
 	readonly commit?: string;

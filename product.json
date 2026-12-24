@@ -1,6 +1,7 @@
 {
 	"nameShort": "Viisor",
 	"nameLong": "Viisor",
+	"viisorVersion": "1.0.1",
 	"applicationName": "viisor",
 	"dataFolderName": ".viisor",
 	"sharedDataFolderName": ".viisor-shared",

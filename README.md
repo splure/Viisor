@@ -38,7 +38,8 @@ pnpm version in `package.json`. Copies in `.build/tools/node` are used if they a
 
 | | |
 |---|---|
-| `product.json` | Names, ids and the extension gallery |
+| `product.json` | Names, ids, the extension gallery and Viisor's own version (`viisorVersion`). `version` in `package.json` stays VS Code's, because extensions are checked against it |
+| `src/vs/code/node/cli.ts`, `src/vs/platform/dialogs/electron-browser/dialog.ts` | Show both versions in `viisor --version` and the About window |
 | `src/vs/platform/extensionManagement/node/extensionSignatureVerificationService.ts` | Checks Open VSX signatures. VS Code's own checker is not open source |
 | `extensions/neonshell` | The terminal profile, themes and default settings |
 | `extensions/viisor-discord` | The Discord status. Test it with `node --test extensions/viisor-discord/test.js` |
