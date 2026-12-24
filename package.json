@@ -1,5 +1,5 @@
 {
-  "name": "neonshell-ide",
+  "name": "viisor",
   "version": "1.151.1",
   "packageManager": "pnpm@12.26.0",
   "distro": "12a6f19e3171a5cc47967c67f3dd07ab0c70523b",
@@ -271,10 +271,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/splure/Neonshell-IDE.git"
+    "url": "https://github.com/splure/Viisor.git"
   },
   "bugs": {
-    "url": "https://github.com/splure/Neonshell-IDE/issues"
+    "url": "https://github.com/splure/Viisor/issues"
   },
   "optionalDependencies": {
     "windows-foreground-love": "0.6.1"

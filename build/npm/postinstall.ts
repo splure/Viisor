@@ -221,8 +221,8 @@ async function main() {
 	const parallelTasks: (() => Promise<void>)[] = [];
 
 	for (const dir of [...separateRoots, ...distroRoots]) {
-		// Neonshell IDE: only the server for remote windows needs these, and their paths can exceed Windows' limit.
-		if (dir === 'remote' && process.env['NEONSHELL_SKIP_REMOTE']) {
+		// Viisor: only the server for remote windows needs these, and their paths can exceed Windows' limit.
+		if (dir === 'remote' && process.env['VIISOR_SKIP_REMOTE']) {
 			continue;
 		}
 		const install = (env: NodeJS.ProcessEnv) => () => pnpmInstallAsync(dir, env);

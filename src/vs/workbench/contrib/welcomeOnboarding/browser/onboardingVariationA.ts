@@ -188,7 +188,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		this.overlay = append(container, $('.onboarding-a-overlay'));
 		this.overlay.setAttribute('role', 'dialog');
 		this.overlay.setAttribute('aria-modal', 'true');
-		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to Neonshell IDE"));
+		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to Viisor"));
 
 		// Card
 		this.card = append(this.overlay, $('.onboarding-a-card'));

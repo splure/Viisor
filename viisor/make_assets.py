@@ -1,6 +1,7 @@
-"""Draws the icons and writes the color themes. Run from anywhere: python neonshell/make_assets.py
+"""Draws the icons and writes the themes. Run from anywhere: python viisor/make_assets.py
 
-The palettes are Neonshell's own, from its ui/src/lib.rs."""
+Neon and Light have Neonshell's own palettes, from its ui/src/lib.rs. Graphite is gray, with code in the colors of
+Cursor Dark Classic (code-colors.json)."""
 import json, struct, zlib
 from pathlib import Path
 
@@ -137,12 +138,18 @@ def icons():
 # --- Themes
 
 THEMES = {
-    "graphite": ("dark", "#1c1c1c", "#262626", "#2f3734", "#ced0d5", "#78bea0", """
-        2c2e33 e27070 86be7e d9b46c 72a0e0 be8cd0 6eb8c0 bec1c8 70747e f08a8a a0d496 eaca88 90b8f0 d2a6e2 8cd0d6 eceef2""", "#141414"),
+    "graphite": ("dark", "#151515", "#282828", "#363636", "#f5f5f5", "#e4e4e4", """
+        2c2c2c f5f5f5 b4b4b4 d0d0d0 e4e4e4 f0f0f0 c4c4c4 dcdcdc 8c8c8c ffffff c8c8c8 e0e0e0 f0f0f0 fafafa d8d8d8 ffffff""", "#191919"),
     "neon": ("dark", "#0c0e14", "#191d28", "#243a4a", "#d8e0ec", "#2ee6c8", """
         222736 ff5c7a 4eec8c ffd152 56a0ff f06ce0 36dcf0 bcc6d6 6c788e ff8a9e 8cf8b4 ffe28a 8cc0ff f89cec 82ecf8 f2f6fc"""),
     "light": ("light", "#f8f8f6", "#e9e9e5", "#cfe0da", "#2c2e34", "#1c7a5c", """
         2c2e34 b83238 34782c 8c6200 2a62b8 8c3ea4 0e7480 5a5e68 7a7e88 c8484c 428a38 9c7010 3c74cc 9e50b6 1e8490 1c1e22"""),
+}
+# How Cursor grades its text and marks, for Graphite
+CONTRAST = {
+    "statusBar.foreground": "#9b9b9b", "statusBar.noFolderForeground": "#9b9b9b", "breadcrumb.foreground": "#9b9b9b",
+    "gitDecoration.ignoredResourceForeground": "#9b9b9b", "editor.lineHighlightBackground": "#2a2a2a",
+    "focusBorder": "#8a8a8a", "button.secondaryHoverBackground": "#444444", "editorIndentGuide.activeBackground1": "#444444",
 }
 ANSI = "Black Red Green Yellow Blue Magenta Cyan White".split()
 
@@ -150,12 +157,17 @@ def mix(a, b, t):
     pair = zip(bytes.fromhex(a[1:]), bytes.fromhex(b[1:]))
     return "#" + bytes(round(x + (y - x) * t) for x, y in pair).hex()
 
+def gray(color):
+    """The same lightness without the color; keeps the transparency."""
+    r, g, b = bytes.fromhex(color[1:7])
+    return "#" + f"{round(.299 * r + .587 * g + .114 * b):02x}" * 3 + color[7:]
+
 def theme(name, kind, bg, raised, selection, fg, accent, ansi, editor=None):
     """The editor can have a background of its own; otherwise it is bg."""
     editor = editor or bg
     ansi = ["#" + color for color in ansi.split()]
     red, green, yellow, blue, magenta, cyan = ansi[1:7]
-    dim, faint = mix(fg, bg, .4), mix(fg, bg, .65)
+    dim, faint = ("#bbbbbb", "#676767") if name == "graphite" else (mix(fg, bg, .4), mix(fg, bg, .65))
     groups = [
         (bg, """activityBar.background
             editorGroupHeader.noTabsBackground editorGroupHeader.tabsBackground input.border
@@ -217,6 +229,11 @@ def theme(name, kind, bg, raised, selection, fg, accent, ansi, editor=None):
         tree.tableColumnsBorder"""
     for key in lines.split():
         colors[key] = "#00000000"
+    if name == "graphite":
+        # The colors VS Code uses where a theme has none, in gray
+        defaults = json.loads((ROOT / "viisor/default-colors.json").read_text())
+        code = json.loads((ROOT / "viisor/code-colors.json").read_text())
+        colors = {**{key: gray(color) for key, color in defaults.items()}, **colors, **CONTRAST, **code["colors"]}
     for i, color in enumerate(ansi):
         colors[f"terminal.ansi{'Bright' if i > 7 else ''}{ANSI[i % 8]}"] = color
     tokens = {
@@ -240,10 +257,24 @@ def theme(name, kind, bg, raised, selection, fg, accent, ansi, editor=None):
         "semanticHighlighting": True,
         "semanticTokenColors": {"namespace": cyan, "macro": blue, "enumMember": cyan, "lifetime": magenta, "property": fg, "variable": fg},
     }
+    if name == "graphite":
+        data.update({key: code[key] for key in ("tokenColors", "semanticTokenColors")})
     (ROOT / f"extensions/neonshell/themes/{name}.json").write_text(json.dumps(data, indent="\t") + "\n", newline="\n")
+
+
+def file_icons():
+    """VS Code's own file icons (Seti) in one gray."""
+    folder = ROOT / "extensions/theme-seti/icons"
+    data = json.loads((folder / "vs-seti-icon-theme.json").read_text(encoding="utf-8"))
+    data = {"fonts": data.pop("fonts"), **{key: value for key, value in data.items() if key not in ("information_for_contributors", "version")}}
+    data["fonts"][0]["src"][0]["path"] = "../../theme-seti/icons/seti.woff"
+    for name, icon in data["iconDefinitions"].items():
+        icon["fontColor"] = "#6c6c6c" if name.endswith("_light") else "#bbbbbb"
+    (ROOT / "extensions/neonshell/themes/file-icons.json").write_text(json.dumps(data, indent="\t") + "\n", newline="\n")
 
 
 if __name__ == "__main__":
     icons()
+    file_icons()
     for name, values in THEMES.items():
         theme(name, *values)

@@ -1,4 +1,4 @@
-# Neonshell IDE
+# Viisor
 
 A code editor made from [VS Code](https://github.com/microsoft/vscode) 1.151.1 (`Code - OSS`), with
 [Neonshell](https://github.com/splure/Neonshell) as its terminal and look. It is not made or supported by Microsoft.
@@ -9,7 +9,11 @@ A code editor made from [VS Code](https://github.com/microsoft/vscode) 1.151.1 (
   changes its key, installs fail until the new one is added to `signingKeys` in `product.json`.
 - **Neonshell** is the default terminal. `edit main.rs:20` in it opens the file in the editor. PowerShell and cmd are
   still in the terminal's `+` menu.
-- **Themes**: Neonshell Graphite, Neon and Light.
+- **Commands**: `viisor .` or `visor .` opens a folder, once `dist/bin` is on the `Path`.
+- **Themes**: Neonshell Graphite, which is gray with code in the colors of Cursor Dark Classic, Neon and Light. File
+  icons are gray; pick Seti in "Preferences: File Icon Theme" to get the colored ones back.
+- **Discord**: shows Viisor as your status, with the open file and folder. `discordStatus.showFiles` hides the names,
+  `discordStatus.enabled` turns it off.
 - **Fonts**: Geist for the window and JetBrains Mono for the editor and terminal. They are not included; without them
   Windows' own fonts are used.
 - **Layout** follows Cursor's: view icons on top of the sidebar, a plain title instead of the search box, and no
@@ -25,10 +29,10 @@ Settings and extensions are kept apart from an installed VS Code.
 Needs Windows, Git Bash, Python and Visual Studio 2022 or newer with C++ and the Windows SDK, plus the Node.js version in `.nvmrc` and the
 pnpm version in `package.json`. Copies in `.build/tools/node` are used if they are there.
 
-    neonshell/build.sh            # builds dist/Neonshell IDE.exe
-    neonshell/build.sh --dev      # the same without minifying
-    neonshell/update-shell.sh     # rebuilds the bundled neonshell.exe from ../neonshell
-    python neonshell/make_assets.py    # redraws the icons and themes
+    viisor/build.sh               # builds dist/Viisor.exe
+    viisor/build.sh --dev         # the same without minifying
+    viisor/update-shell.sh        # rebuilds the bundled neonshell.exe from ../neonshell
+    python viisor/make_assets.py  # redraws the icons and themes
 
 ## What differs from VS Code
 
@@ -37,7 +41,8 @@ pnpm version in `package.json`. Copies in `.build/tools/node` are used if they a
 | `product.json` | Names, ids and the extension gallery |
 | `src/vs/platform/extensionManagement/node/extensionSignatureVerificationService.ts` | Checks Open VSX signatures. VS Code's own checker is not open source |
 | `extensions/neonshell` | The terminal profile, themes and default settings |
-| `neonshell/` | Build scripts |
+| `extensions/viisor-discord` | The Discord status. Test it with `node --test extensions/viisor-discord/test.js` |
+| `viisor/` | Build scripts |
 | `.github/` | Microsoft's pull request checks, issue bots and templates are removed |
 | `resources/`, `src/vs/workbench/browser` | Icons |
 | `src/vs/base/browser/fonts.ts`, `contextview.ts`, `style.css`, `issueReporter.css` | Geist as the window's font |
@@ -45,7 +50,7 @@ pnpm version in `package.json`. Copies in `.build/tools/node` are used if they a
 | `src/vs/workbench/browser/parts/`: `sidebar/sidebarPart.ts`, `compositeBar.ts` | One row for the sidebar's icons and buttons, with the `⌄` menu |
 | `src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts` | No walkthroughs on the home page |
 | `build/npm/postinstall.ts` | Can skip the server for remote windows, which is not built here |
-| `neonshell/no-spectre.props` | Builds native modules without Spectre mitigation, so its libraries are not needed |
+| `viisor/no-spectre.props` | Builds native modules without Spectre mitigation, so its libraries are not needed |
 
 The first commit is the unchanged VS Code source, so `git diff <first commit> main` shows every change. To move to a
 newer VS Code release, add it on top of that commit and merge:

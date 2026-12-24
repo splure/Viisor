@@ -1,0 +1,49 @@
+{
+  "name": "viisor-discord",
+  "displayName": "Discord Status",
+  "description": "Shows Viisor as your Discord status.",
+  "version": "1.0.0",
+  "publisher": "splure",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Discord Status",
+      "properties": {
+        "discordStatus.enabled": {
+          "type": "boolean",
+          "default": true,
+          "scope": "application",
+          "description": "Show Viisor as your status while Discord is running."
+        },
+        "discordStatus.showFiles": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "Include the names of the open file and folder. Turn this off in a folder's own settings to hide only that folder."
+        },
+        "discordStatus.hideAfter": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "scope": "application",
+          "description": "Seconds after which the status goes away when you switch to another app. 0 keeps it."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/splure/Viisor.git"
+  }
+}

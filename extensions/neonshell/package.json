@@ -21,6 +21,9 @@
       { "id": "Neonshell Neon", "label": "Neonshell Neon", "uiTheme": "vs-dark", "path": "./themes/neon.json" },
       { "id": "Neonshell Light", "label": "Neonshell Light", "uiTheme": "vs", "path": "./themes/light.json" }
     ],
+    "iconThemes": [
+      { "id": "neonshell-gray", "label": "Neonshell Gray", "path": "./themes/file-icons.json" }
+    ],
     "terminal": {
       "profiles": [
         { "id": "neonshell.shell", "title": "Neonshell", "icon": "terminal" }
@@ -28,6 +31,7 @@
     },
     "configurationDefaults": {
       "workbench.colorTheme": "Neonshell Graphite",
+      "workbench.iconTheme": "neonshell-gray",
       "terminal.integrated.defaultProfile.windows": "Neonshell",
       "terminal.integrated.cursorStyle": "line",
       "editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",

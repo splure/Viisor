@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-/* Neonshell IDE: square corners and no separator lines. The other lines are colors in the Neonshell themes. */
+/* Viisor: square corners and no separator lines. The other lines are colors in the Neonshell themes. */
 
 /* Menus are in a shadow root, which only the sizes reach. */
 .monaco-workbench {
@@ -31,11 +31,11 @@
  * The icons on top of the sidebar, as in Cursor: a square behind the one that is open instead of a tab.
  * The id matches nothing. It makes these rules win over the longer selectors of the modern layout.
  */
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container {
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container {
 	padding-left: 4px;
 }
 
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon {
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon {
 	flex: 0 0 32px !important;
 	width: 32px !important;
 	min-width: 32px !important;
@@ -43,7 +43,7 @@
 	padding-inline: 8px !important;
 }
 
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon > .active-item-indicator {
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon > .active-item-indicator {
 	inset: 50% auto auto 50% !important;
 	width: 26px !important;
 	height: 26px !important;
@@ -51,13 +51,13 @@
 	transform: translate(-50%, -50%) !important;
 }
 
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator {
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator {
 	background-color: var(--vscode-list-inactiveSelectionBackground) !important;
 }
 
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator::before,
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator::after,
-.monaco-workbench:is(#neonshell, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon > .active-item-indicator > .tab-connected-edge {
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator::before,
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon.checked > .active-item-indicator::after,
+.monaco-workbench:is(#viisor, .monaco-workbench) .part.sidebar > .title > .composite-bar-container > .composite-bar > .monaco-action-bar .action-item.icon > .active-item-indicator > .tab-connected-edge {
 	display: none !important;
 }
 
