@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-23T22:02:54.129Z",
+        "reason": "user confirmed: asked for Geist as the main font on 2026-12-23"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "neonshell",
+  "displayName": "Neonshell",
+  "description": "The Neonshell terminal and themes.",
+  "version": "1.0.0",
+  "publisher": "splure",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": ["Themes", "Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onTerminalProfile:neonshell.shell"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "themes": [
+      { "id": "Neonshell Graphite", "label": "Neonshell Graphite", "uiTheme": "vs-dark", "path": "./themes/graphite.json" },
+      { "id": "Neonshell Neon", "label": "Neonshell Neon", "uiTheme": "vs-dark", "path": "./themes/neon.json" },
+      { "id": "Neonshell Light", "label": "Neonshell Light", "uiTheme": "vs", "path": "./themes/light.json" }
+    ],
+    "terminal": {
+      "profiles": [
+        { "id": "neonshell.shell", "title": "Neonshell", "icon": "terminal" }
+      ]
+    },
+    "configurationDefaults": {
+      "workbench.colorTheme": "Neonshell Graphite",
+      "terminal.integrated.defaultProfile.windows": "Neonshell",
+      "terminal.integrated.cursorStyle": "line",
+      "editor.fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace",
+      "chat.disableAIFeatures": true,
+      "window.commandCenter": false,
+      "window.density.layout": "compact",
+      "workbench.activityBar.location": "top",
+      "workbench.experimental.modernUI": true,
+      "workbench.experimental.modernUIEditorTabStyle": "connected",
+      "workbench.layoutControl.type": "toggles",
+      "workbench.navigationControl.enabled": false,
+      "editor.minimap.enabled": false
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/splure/Neonshell.git"
+  }
+}

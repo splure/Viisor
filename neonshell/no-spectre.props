@@ -1,0 +1,6 @@
+<!-- Lets the native modules build without Visual Studio's optional Spectre-mitigated libraries. -->
+<Project>
+  <PropertyGroup>
+    <SpectreMitigation>false</SpectreMitigation>
+  </PropertyGroup>
+</Project>
