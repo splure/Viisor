@@ -47,9 +47,11 @@ jobs:
       - name: Make the zip
         run: |
           dist/bin/viisor --version
-          mv dist Viisor
-          7z a -tzip -bso0 "${{ steps.version.outputs.zip }}" Viisor
-          mv Viisor dist
+          # Not next to the viisor folder with the scripts: Windows sees both names as the same.
+          mkdir -p .build/zip
+          mv dist .build/zip/Viisor
+          (cd .build/zip && 7z a -tzip -bso0 "../../${{ steps.version.outputs.zip }}" Viisor)
+          mv .build/zip/Viisor dist
 
       - name: Make the installer
         run: |
