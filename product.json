@@ -32,6 +32,8 @@
 	"linuxDesktopName": "cc.splure.Viisor",
 	"linuxIconName": "viisor",
 	"licenseFileName": "LICENSE.txt",
+	"downloadUrl": "https://github.com/splure/Viisor/releases/latest",
+	"updateUrl": "https://github.com/splure/Viisor/releases/latest/download/latest.json",
 	"reportIssueUrl": "https://github.com/splure/Viisor/issues/new",
 	"nodejsArtifactFeed": "",
 	"electronArtifactFeed": "",

@@ -139,7 +139,7 @@ export class UpdateTooltip extends Disposable {
 	}
 
 	private updateCurrentVersion() {
-		const productVersion = this.productService.version;
+		const productVersion = this.productService.viisorVersion ?? this.productService.version;
 		if (productVersion) {
 			const currentCommitId = this.productService.commit?.substring(0, 7);
 			this.currentVersionNode.textContent = currentCommitId
@@ -401,7 +401,7 @@ export class UpdateTooltip extends Disposable {
 		}
 
 		// Release notes button
-		this.releaseNotesVersion = version ?? this.productService.version;
+		this.releaseNotesVersion = this.productService.releaseNotesUrl ? version ?? this.productService.version : undefined;
 		this.releaseNotesButton.style.display = this.releaseNotesVersion ? '' : 'none';
 		this.releaseNotesButton.tabIndex = this.releaseNotesVersion ? 0 : -1;
 		this.releaseNotesButton.style.marginRight = this.releaseNotesVersion ? 'auto' : '';

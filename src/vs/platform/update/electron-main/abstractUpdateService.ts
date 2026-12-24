@@ -23,6 +23,9 @@ import { IApplicationStorageMainService } from '../../storage/electron-main/stor
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { AvailableForDownload, DisablementReason, IQuitAndInstallOptions, IUpdate, IUpdateService, State, StateType, UpdateType } from '../common/update.js';
 
+/** Long enough for the first window to finish opening. */
+const STARTUP_CHECK_DELAY = 3 * 1000;
+
 const LAST_KNOWN_VERSION_STORAGE_KEY = 'abstractUpdateService/lastKnownVersion';
 
 export interface IUpdateURLOptions {
@@ -360,11 +363,10 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 		if (updateMode === 'start') {
 			this.logService.info('update#ctor - startup checks only; automatic updates are disabled by user preference');
 
-			// Check for updates only once after 30 seconds
-			this.scheduleCheckForUpdates(30 * 1000, false);
+			// Check for updates only once
+			this.scheduleCheckForUpdates(STARTUP_CHECK_DELAY, false);
 		} else {
-			// Start checking for updates after 30 seconds
-			this.scheduleCheckForUpdates(30 * 1000, true);
+			this.scheduleCheckForUpdates(STARTUP_CHECK_DELAY, true);
 		}
 	}
 
@@ -472,7 +474,12 @@ export abstract class AbstractUpdateService extends Disposable implements IUpdat
 	}
 
 	private getProductQuality(updateMode: string): string | undefined {
-		return updateMode === 'none' ? undefined : this.productService.quality;
+		return updateMode === 'none' ? undefined : this.productQuality;
+	}
+
+	/** Viisor has one release channel, so its product has no quality. */
+	protected get productQuality(): string {
+		return this.productService.quality ?? this.productService.applicationName;
 	}
 
 	private scheduleCheckForUpdates(delay = 60 * 60 * 1000, repeat = true): void {

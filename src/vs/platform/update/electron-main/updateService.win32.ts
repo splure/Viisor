@@ -10,7 +10,7 @@ import { mkdir, readFile, unlink } from 'fs/promises';
 import { release, tmpdir } from 'os';
 import { Delayer, ProcessTimeRunOnceScheduler, timeout } from '../../../base/common/async.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
-import { CancellationTokenSource } from '../../../base/common/cancellation.js';
+import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { memoize } from '../../../base/common/decorators.js';
 import { isCancellationError } from '../../../base/common/errors.js';
 import { hash } from '../../../base/common/hash.js';
@@ -34,7 +34,8 @@ import { asJson, IRequestService } from '../../request/common/request.js';
 import { IApplicationStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { AvailableForDownload, DisablementReason, IUpdate, State, StateType, UpdateType } from '../common/update.js';
-import { AbstractUpdateService, createUpdateURL, getUpdateRequestHeaders, IUpdateURLOptions, UpdateErrorClassification, UpdateErrorEvent } from './abstractUpdateService.js';
+import { AbstractUpdateService, UpdateErrorClassification, UpdateErrorEvent } from './abstractUpdateService.js';
+import { isNewerRelease } from './releaseFeed.js';
 import { getRelaunchArguments } from './updateRelaunchArguments.js';
 import { getWin32UpdateType } from './win32UpdateType.js';
 
@@ -63,7 +64,7 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 	private readonly setupMutexName: string;
 
 	private get cachePathSync(): string {
-		return path.join(tmpdir(), `vscode-${this.productService.quality}-${this.productService.target}-${process.arch}`);
+		return path.join(tmpdir(), `vscode-${this.productQuality}-${this.productService.target}-${process.arch}`);
 	}
 
 	@memoize
@@ -205,26 +206,34 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 		});
 	}
 
-	protected buildUpdateFeedUrl(quality: string, commit: string, options?: IUpdateURLOptions): string | undefined {
-		let platform = `win32-${process.arch}`;
+	protected buildUpdateFeedUrl(): string | undefined {
+		return this.productService.updateUrl;
+	}
 
-		if (this.getUpdateType() === UpdateType.Archive) {
-			platform += '-archive';
-		} else if (this.productService.target === 'user') {
-			platform += '-user';
+	private async getNewerRelease(url: string, token: CancellationToken, callSite: string, pendingCommit?: string): Promise<IUpdate | null> {
+		const release = await asJson<IUpdate>(await this.requestService.request({ url, callSite }, token));
+		return isNewerRelease(release, this.productService.viisorVersion, this.productService.commit, pendingCommit) ? release : null;
+	}
+
+	protected override async doIsLatestVersion(commit?: string, token: CancellationToken = CancellationToken.None): Promise<boolean | undefined> {
+		const url = this.buildUpdateFeedUrl();
+		if (!this.quality || !url) {
+			return undefined;
 		}
 
-		return createUpdateURL(this.productService.updateUrl!, platform, quality, commit, options);
+		try {
+			return !await this.getNewerRelease(url, token, 'updateService.isLatestVersion', commit);
+		} catch (error) {
+			this.logService.error('update#isLatestVersion(): failed to check for updates', error);
+			return undefined;
+		}
 	}
 
 	protected doCheckForUpdates(explicit: boolean, pendingCommit?: string): void {
-		if (!this.quality) {
+		const url = this.buildUpdateFeedUrl();
+		if (!this.quality || !url) {
 			return;
 		}
-
-		const internalOrg = this.getInternalOrg();
-		const background = !explicit && !internalOrg;
-		const url = this.buildUpdateFeedUrl(this.quality, pendingCommit ?? this.productService.commit!, { background, internalOrg });
 
 		// Only set CheckingForUpdates if we're not already in Overwriting state
 		if (this.state.type !== StateType.Overwriting) {
@@ -236,9 +245,7 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 		const cts = this.checkCancellationTokenSource = new CancellationTokenSource();
 		const token = cts.token;
 
-		const headers = getUpdateRequestHeaders(this.productService.version);
-		const promise = this.requestService.request({ url, headers, callSite: 'updateService.win32.checkForUpdates' }, token)
-			.then<IUpdate | null>(asJson)
+		const promise = this.getNewerRelease(url, token, 'updateService.win32.checkForUpdates', pendingCommit)
 			.then(update => {
 				const updateType = this.getUpdateType();
 
@@ -259,7 +266,8 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 				}
 
 				if (updateType === UpdateType.Archive) {
-					this.setState(State.AvailableForDownload(update));
+					// Copies from the zip are replaced by hand, so open the release's page and not the installer.
+					this.setState(State.AvailableForDownload({ ...update, url: this.productService.downloadUrl ?? update.url }));
 					return Promise.resolve(null);
 				}
 
@@ -381,13 +389,13 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 
 	private async getUpdatePackagePath(version: string): Promise<string> {
 		const cachePath = await this.cachePath;
-		return path.join(cachePath, `CodeSetup-${this.productService.quality}-${version}.exe`);
+		return path.join(cachePath, `CodeSetup-${this.productQuality}-${version}.exe`);
 	}
 
 	private async cleanup(exceptVersion: string | null = null): Promise<void> {
 		const relaunchArgumentsFileName = exceptVersion ? `${RELAUNCH_ARGUMENTS_FILE_PREFIX}${exceptVersion}` : undefined;
 		const filter = exceptVersion
-			? (one: string) => one !== relaunchArgumentsFileName && !(new RegExp(`${this.productService.quality}-${exceptVersion}\\.exe$`).test(one))
+			? (one: string) => one !== relaunchArgumentsFileName && !(new RegExp(`${this.productQuality}-${exceptVersion}\\.exe$`).test(one))
 			: () => true;
 
 		const cachePath = await this.cachePath;
@@ -414,7 +422,7 @@ export class Win32UpdateService extends AbstractUpdateService implements IRelaun
 		const sessionEndFlagPath = path.join(cachePath, 'session-ending.flag');
 		const cancelFilePath = path.join(cachePath, `cancel.flag`);
 		const progressFilePath = path.join(cachePath, `update-progress`);
-		this.availableUpdate.updateFilePath = path.join(cachePath, `CodeSetup-${this.productService.quality}-${update.version}.flag`);
+		this.availableUpdate.updateFilePath = path.join(cachePath, `CodeSetup-${this.productQuality}-${update.version}.flag`);
 		this.availableUpdate.cancelFilePath = cancelFilePath;
 
 		const mutex = await this.mutex;

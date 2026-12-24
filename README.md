@@ -31,8 +31,16 @@ pnpm version in `package.json`. Copies in `.build/tools/node` are used if they a
 
     viisor/build.sh               # builds dist/Viisor.exe
     viisor/build.sh --dev         # the same without minifying
+    viisor/setup.sh               # makes the installer from dist/, in .build/release
     viisor/update-shell.sh        # rebuilds the bundled neonshell.exe from ../neonshell
     python viisor/make_assets.py  # redraws the icons and themes
+
+## Releasing
+
+Raise `viisorVersion` in `product.json`, push it, then push the matching tag, such as `v1.0.2`. GitHub builds a draft
+release with the installer, a zip and `latest.json`. Publish the draft, and installed copies update themselves: Viisor
+reads `latest.json` from the newest published release each time it opens and every hour after that. Copies from the
+zip only show that there is a new version.
 
 ## What differs from VS Code
 
@@ -43,6 +51,8 @@ pnpm version in `package.json`. Copies in `.build/tools/node` are used if they a
 | `src/vs/platform/extensionManagement/node/extensionSignatureVerificationService.ts` | Checks Open VSX signatures. VS Code's own checker is not open source |
 | `extensions/neonshell` | The terminal profile, themes and default settings |
 | `extensions/viisor-discord` | The Discord status. Test it with `node --test extensions/viisor-discord/test.js` |
+| `src/vs/platform/update/electron-main`: `updateService.win32.ts`, `releaseFeed.ts` | Updates come from GitHub releases |
+| `build/win32`, `build/gulpfile.vscode.win32.ts` | The installer, with Viisor's name and fewer pages |
 | `viisor/` | Build scripts |
 | `.github/` | Microsoft's pull request checks, issue bots and templates are removed |
 | `resources/`, `src/vs/workbench/browser` | Icons |

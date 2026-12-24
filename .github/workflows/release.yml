@@ -1,5 +1,6 @@
-# Builds Viisor for Windows. A pushed tag such as v1.0.1 also makes a draft release with the zip.
-# "Run workflow" on the Actions page only builds, and keeps the zip with the run.
+# Builds Viisor for Windows. A pushed tag such as v1.0.1 also makes a draft release with the
+# installer, the zip and latest.json. Installed copies update themselves once that release is published.
+# "Run workflow" on the Actions page only builds, and keeps the files with the run.
 name: Release
 
 on:
@@ -43,18 +44,25 @@ jobs:
       - name: Build
         run: bash viisor/build.sh
 
-      - name: Pack
+      - name: Make the zip
         run: |
           dist/bin/viisor --version
           mv dist Viisor
           7z a -tzip -bso0 "${{ steps.version.outputs.zip }}" Viisor
+          mv Viisor dist
+
+      - name: Make the installer
+        run: |
+          bash viisor/setup.sh
+          mv "${{ steps.version.outputs.zip }}" .build/release/
 
       - uses: actions/upload-artifact@v7
         if: github.ref_type != 'tag'
         with:
-          path: ${{ steps.version.outputs.zip }}
+          path: .build/release/*
+          include-hidden-files: true
           compression-level: 0
 
       - name: Make a draft release
         if: github.ref_type == 'tag'
-        run: gh release create "$GITHUB_REF_NAME" "${{ steps.version.outputs.zip }}" --draft --verify-tag --title "Viisor ${GITHUB_REF_NAME#v}" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" .build/release/* --draft --verify-tag --title "Viisor ${GITHUB_REF_NAME#v}" --generate-notes
