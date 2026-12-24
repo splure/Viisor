@@ -11,7 +11,9 @@ ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm install --frozen-lockfile
 pnpm run download-builtin-extensions
 pnpm run gulp "$kind"
 # VS Code's scripts put the result next to the source folder.
-for file in viisor viisor.cmd; do cp "../VSCode-win32-x64/bin/$file" "../VSCode-win32-x64/bin/${file/viisor/visor}"; done
+# `visor` calls `viisor`, whose script names the folder of the current version.
+printf '#!/usr/bin/env sh\nexec "$(dirname "$(realpath "$0")")/viisor" "$@"\n' > ../VSCode-win32-x64/bin/visor
+printf '@call "%%~dp0viisor.cmd" %%*\r\n' > ../VSCode-win32-x64/bin/visor.cmd
 rm -rf dist
 mv ../VSCode-win32-x64 dist
 echo "Built dist/Viisor.exe"

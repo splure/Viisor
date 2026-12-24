@@ -65,6 +65,8 @@ Name: "hungarian"; MessagesFile: "{#RepoDir}\build\win32\i18n\Default.hu.isl,{#R
 Name: "turkish"; MessagesFile: "compiler:Languages\Turkish.isl,{#RepoDir}\build\win32\i18n\messages.tr.isl" {#LocalizedLanguageFile("trk")}
 
 [InstallDelete]
+Type: filesandordirs; Name: "{app}\_"
+Type: filesandordirs; Name: "{app}\old"
 Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\out"; Check: IsNotBackgroundUpdate
 Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\plugins"; Check: IsNotBackgroundUpdate
 Type: filesandordirs; Name: "{app}\{#VersionedResourcesFolder}\resources\app\extensions"; Check: IsNotBackgroundUpdate
@@ -75,7 +77,10 @@ Type: files; Name: "{app}\{#VersionedResourcesFolder}\resources\app\Credits_45.0
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_"
+Type: filesandordirs; Name: "{app}\old"
 Type: filesandordirs; Name: "{app}\bin"
+Type: filesandordirs; Name: "{app}\resources"
+Type: filesandordirs; Name: "{app}\locales"
 Type: files; Name: "{app}\old_*"
 Type: files; Name: "{app}\new_*"
 Type: files; Name: "{app}\updating_version"
@@ -104,7 +109,7 @@ Source: "bin\copilot-shim\copilot"; Flags: dontcopy noencryption
 Source: "*"; Excludes: "\CodeSignSummary*.md,\tools,\tools\*,\policies,\policies\*,\appx,\appx\*,\{#ProductJsonRelativePath},\{#ExeBasename}.exe,\{#ExeBasename}.VisualElementsManifest.xml,\bin,\bin\*"; DestDir: "{code:GetDestDir}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#ExeBasename}.exe"; DestDir: "{code:GetDestDir}"; DestName: "{code:GetExeBasename}"; Flags: ignoreversion
 Source: "{#ExeBasename}.VisualElementsManifest.xml"; DestDir: "{code:GetDestDir}"; DestName: "{code:GetVisualElementsManifest}"; Flags: ignoreversion
-Source: "tools\*"; DestDir: "{app}\{#VersionedResourcesFolder}\tools"; Flags: ignoreversion
+Source: "tools\*"; DestDir: "{app}\{#VersionedResourcesFolder}\tools"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "policies\*"; DestDir: "{code:GetDestDir}\{#VersionedResourcesFolder}\policies"; Flags: ignoreversion recursesubdirs createallsubdirs skipifsourcedoesntexist
 Source: "bin\{#TunnelApplicationName}.exe"; DestDir: "{code:GetDestDir}\bin"; DestName: "{code:GetBinDirTunnelApplicationFilename}"; Flags: ignoreversion skipifsourcedoesntexist
 Source: "bin\{#ApplicationName}.cmd"; DestDir: "{code:GetDestDir}\bin"; DestName: "{code:GetBinDirApplicationCmdFilename}"; Flags: ignoreversion
@@ -1816,6 +1821,78 @@ end;
 #include AddBackslash(SourcePath) + "copilot.iss"
 #endif
 
+// Background updates put the new version in {app}\_ while Viisor runs. Once it is closed, this moves the old files to
+// {app}\old and the new ones into place. VS Code's inno_updater.exe needs Microsoft's own build of Electron for that.
+function TryReplaceFiles(Names: TStringList): Boolean;
+var
+  App, Name: String;
+  I, Moved: Integer;
+begin
+  App := ExpandConstant('{app}\');
+  Result := True;
+  Moved := 0;
+  while Result and (Moved < Names.Count) do begin
+    Name := Names[Moved];
+    if FileExists(App + Name) or DirExists(App + Name) then
+      Result := RenameFile(App + Name, App + 'old\' + Name);
+    if Result then begin
+      Result := RenameFile(App + '_\' + Name, App + Name);
+      if Result then
+        Moved := Moved + 1
+      else
+        RenameFile(App + 'old\' + Name, App + Name);
+    end;
+  end;
+
+  // Something is still in use: put the old version back.
+  if not Result then begin
+    Log('Could not replace ' + Name);
+    for I := Moved - 1 downto 0 do begin
+      RenameFile(App + Names[I], App + '_\' + Names[I]);
+      RenameFile(App + 'old\' + Names[I], App + Names[I]);
+    end;
+  end;
+end;
+
+procedure ReplaceFiles();
+var
+  Names: TStringList;
+  Found: TFindRec;
+  Tries: Integer;
+  Done: Boolean;
+begin
+  Names := TStringList.Create;
+  try
+    if FindFirst(ExpandConstant('{app}\_\*'), Found) then begin
+      try
+        repeat
+          if (Found.Name <> '.') and (Found.Name <> '..') then
+            Names.Add(Found.Name);
+        until not FindNext(Found);
+      finally
+        FindClose(Found);
+      end;
+    end;
+
+    ForceDirectories(ExpandConstant('{app}\old'));
+    Tries := 1;
+    Done := TryReplaceFiles(Names);
+    while not Done and (Tries < 20) do begin
+      Tries := Tries + 1;
+      Sleep(1000);
+      Done := TryReplaceFiles(Names);
+    end;
+
+    Log('Replaced the files: ' + BoolToStr(Done) + ', tries: ' + IntToStr(Tries));
+    if Done then begin
+      DelTree(ExpandConstant('{app}\_'), True, True, True);
+      DelTree(ExpandConstant('{app}\old'), True, True, True);
+    end;
+  finally
+    Names.Free;
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   UpdateResultCode: Integer;
@@ -1859,10 +1936,8 @@ begin
 
       if not SessionEndFileExists() and not CancelFileExists() then begin
         StopTunnelServiceIfNeeded();
-        Log('Invoking inno_updater for background update');
-        Exec(ExpandConstant('{app}\{#VersionedResourcesFolder}\tools\inno_updater.exe'), ExpandConstant('"{app}\{#ExeBasename}.exe" ' + BoolToStr(LockFileExists()) + ' "{cm:UpdatingVisualStudioCode}"'), '', SW_SHOW, ewWaitUntilTerminated, UpdateResultCode);
+        ReplaceFiles();
         DeleteFile(ExpandConstant('{app}\updating_version'));
-        Log('inno_updater completed successfully');
         #if "system" == InstallTarget
           if IsVersionedUpdate() then begin
             KillContextMenuComSurrogate();

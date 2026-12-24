@@ -5,7 +5,6 @@ set -eo pipefail
 cd "$(dirname "$0")/.."
 . viisor/env.sh
 export VIISOR_BUILD="${VIISOR_BUILD:-$(cygpath -w "$PWD/dist")}"
-pnpm run gulp vscode-win32-x64-inno-updater
 pnpm run gulp vscode-win32-x64-user-setup
 rm -rf .build/release
 mkdir -p .build/release

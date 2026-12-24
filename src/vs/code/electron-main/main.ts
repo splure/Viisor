@@ -558,7 +558,7 @@ class CodeMain {
 	}
 
 	private async checkInnoSetupMutex(productService: IProductService, logService: ILogService, onActive: () => void): Promise<boolean> {
-		if (!(isWindows && productService.win32MutexName && productService.win32VersionedUpdate && isInnoSetupInstall(productService.target))) {
+		if (!(isWindows && productService.win32MutexName && isInnoSetupInstall(productService.target))) {
 			return false;
 		}
 

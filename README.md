@@ -52,7 +52,7 @@ zip only show that there is a new version.
 | `extensions/neonshell` | The terminal profile, themes and default settings |
 | `extensions/viisor-discord` | The Discord status. Test it with `node --test extensions/viisor-discord/test.js` |
 | `src/vs/platform/update/electron-main`: `updateService.win32.ts`, `releaseFeed.ts` | Updates come from GitHub releases |
-| `build/win32`, `build/gulpfile.vscode.win32.ts` | The installer, with Viisor's name and fewer pages |
+| `build/win32`, `build/gulpfile.vscode.win32.ts` | The installer, with Viisor's name and fewer pages. It replaces the files of an update itself, because VS Code's `inno_updater.exe` needs Microsoft's own Electron |
 | `viisor/` | Build scripts |
 | `.github/` | Microsoft's pull request checks, issue bots and templates are removed |
 | `resources/`, `src/vs/workbench/browser` | Icons |
