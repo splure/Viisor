@@ -14,8 +14,7 @@ A code editor made from [VS Code](https://github.com/microsoft/vscode) 1.151.1 (
   icons are gray; pick Seti in "Preferences: File Icon Theme" to get the colored ones back.
 - **Discord**: shows Viisor as your status, with the open file and folder. `discordStatus.showFiles` hides the names,
   `discordStatus.enabled` turns it off.
-- **Fonts**: Geist for the window and JetBrains Mono for the editor and terminal. They are not included; without them
-  Windows' own fonts are used.
+- **Fonts**: Geist for the window and JetBrains Mono for the editor and terminal. Both are included.
 - **Layout** follows Cursor's: view icons on top of the sidebar, a plain title instead of the search box, and no
   minimap. These are default settings in `extensions/neonshell/package.json`, so your own
   settings override them. Corners are square and there are no lines between panes. Source Control and Run and Debug
@@ -56,7 +55,8 @@ zip only show that there is a new version.
 | `viisor/` | Build scripts |
 | `.github/` | Microsoft's pull request checks, issue bots and templates are removed |
 | `resources/`, `src/vs/workbench/browser` | Icons |
-| `src/vs/base/browser/fonts.ts`, `contextview.ts`, `style.css`, `issueReporter.css` | Geist as the window's font |
+| `src/vs/base/browser/fonts.ts`, `contextview.ts`, `style.css`, `issueReporter.css` | Geist as the window's font. `fonts.ts` also loads the included fonts |
+| `src/vs/base/browser/media/fonts/`, `build/next/resources.ts` | Geist and JetBrains Mono, under the SIL Open Font License |
 | `src/vs/workbench/browser/media/flat.css` | Square corners and the look of the sidebar's icons. Loaded by `style.ts` |
 | `src/vs/workbench/browser/parts/`: `sidebar/sidebarPart.ts`, `compositeBar.ts` | One row for the sidebar's icons and buttons, with the `⌄` menu |
 | `src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts` | No walkthroughs on the home page |

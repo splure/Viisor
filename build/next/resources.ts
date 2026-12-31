@@ -35,6 +35,9 @@ const commonResourcePatterns = [
 const desktopResourcePatterns = [
 	...commonResourcePatterns,
 
+	// Bundled fonts
+	'vs/base/browser/media/fonts/*.ttf',
+
 	// HTML
 	'vs/code/electron-browser/workbench/workbench.html',
 	'vs/code/electron-browser/workbench/workbench-dev.html',

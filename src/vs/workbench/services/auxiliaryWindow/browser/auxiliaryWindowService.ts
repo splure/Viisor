@@ -6,6 +6,7 @@
 import { getZoomLevel } from '../../../../base/browser/browser.js';
 import { $, Dimension, EventHelper, EventType, ModifierKeyEmitter, addDisposableListener, copyAttributes, createLinkElement, createMetaElement, getActiveWindow, getClientArea, getWindowId, isHTMLElement, position, registerWindow, sharedMutationObserver, trackAttributes } from '../../../../base/browser/dom.js';
 import { cloneGlobalStylesheets, isGlobalStylesheet } from '../../../../base/browser/domStylesheets.js';
+import { loadBundledFonts } from '../../../../base/browser/fonts.js';
 import { CodeWindow, ensureCodeWindow, mainWindow } from '../../../../base/browser/window.js';
 import { coalesce } from '../../../../base/common/arrays.js';
 import { Barrier } from '../../../../base/common/async.js';
@@ -495,7 +496,7 @@ export class BrowserAuxiliaryWindowService extends Disposable implements IAuxili
 		function onLinkSettled() {
 			if (--pendingLinksToSettle === 0) {
 				pendingLinksDisposables.dispose();
-				stylesLoaded.open();
+				loadBundledFonts(auxiliaryWindow).then(() => stylesLoaded.open());
 			}
 		}
 

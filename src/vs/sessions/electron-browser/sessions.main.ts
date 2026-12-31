@@ -64,6 +64,7 @@ import { createBrowserResourceUriProvider, ElectronRemoteResourceLoader } from '
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 import { applyZoom } from '../../platform/window/electron-browser/window.js';
 import { mainWindow } from '../../base/browser/window.js';
+import { loadBundledFonts } from '../../base/browser/fonts.js';
 import { IDefaultAccountService } from '../../platform/defaultAccount/common/defaultAccount.js';
 import { DefaultAccountService } from '../../workbench/services/accounts/browser/defaultAccount.js';
 import { AccountPolicyService, IAccountPolicyGateService } from '../../workbench/services/policies/common/accountPolicyService.js';
@@ -125,7 +126,7 @@ export class SessionsMain extends Disposable {
 	async open(): Promise<void> {
 
 		// Init services and wait for DOM to be ready in parallel
-		const [services] = await Promise.all([this.initServices(), domContentLoaded(mainWindow)]);
+		const [services] = await Promise.all([this.initServices(), domContentLoaded(mainWindow).then(() => loadBundledFonts(mainWindow))]);
 
 		// Apply zoom level early
 		this.applyWindowZoomLevel(services.configurationService);
